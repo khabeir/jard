@@ -15,9 +15,21 @@ input.w{flex:1;width:auto}input[type=date]{width:auto}
 .s{display:flex;justify-content:space-between;padding:5px 0}.s.g{font-weight:700;border-top:2px solid var(--p);margin-top:4px;color:var(--p)}
 button.a{background:var(--p);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;margin:4px 0}
 button.x{background:none;border:0;color:#c0392b;font-size:18px}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px;text-align:right}
 #print{display:none}
-@media print{#app{display:none}#print{display:block;color:#000;background:#fff}.pg{page-break-after:always;padding:20px}.pg:last-child{page-break-after:auto}@page{size:A4}}
+@media print{#app{display:none}#print{display:block;background:#fff;color:#1c1917;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:12mm}
+.pg{page-break-after:always}.pg:last-child{page-break-after:auto}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #b45309;padding-bottom:8px;margin-bottom:14px}
+.ttl{font-size:24px;font-weight:700;color:#b45309}.sub{font-size:13px;color:#57534e}.dt{font-size:14px;font-weight:600;background:#fdf3e3;padding:6px 12px;border-radius:6px}
+#print h2{font-size:18px;margin:0 0 10px;color:#1c1917}
+#print table{width:100%;border-collapse:collapse;margin:0}
+#print th{background:#b45309;color:#fff;padding:8px;text-align:center;font-size:13px}
+#print td{padding:7px 8px;text-align:center;border-bottom:1px solid #e7e0d5}
+#print td:first-child{text-align:right}
+#print tbody tr:nth-child(even){background:#faf6ef}
+#print tr.tot td{background:#fdf3e3;font-weight:700}
+#print tr.grand td{background:#b45309;color:#fff;font-weight:700;font-size:15px}
+.gap{height:16px}.ft{margin-top:24px;text-align:center;color:#78716c;font-size:11px;border-top:1px solid #e7e0d5;padding-top:6px}}
 </style></head><body><div id="app"></div><div id="print"></div><script>
 const $=id=>document.getElementById(id),n=v=>parseFloat(v)||0,fmt=v=>Number(Math.round(v*100)/100).toLocaleString('en-US'),esc=s=>String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;');
 let S;try{S=JSON.parse(localStorage.getItem('jard1'))}catch(e){}
@@ -31,12 +43,12 @@ const t=n(d.tables),pcs=t>0?Math.max(0,(t-1)*S.bread.per-o*2):0,bc=pcs*S.bread.p
 return{it,dk,o,at,pcs,bc,lump:n(d.accLump),ac:at+bc+n(d.accLump),inside:n(d.inside),bank:n(d.bank),inv:n(d.inv),cash:n(d.cash),debt:n(d.debt),other:n(d.other),tables:t}}
 function agg(ds){const R={sold:{},accq:{}};['it','dk','lump','o','at','pcs','bc','ac','inside','bank','inv','cash','debt','other','tables'].forEach(k=>R[k]=0);
 ds.forEach(k=>{const d=S.days[k];if(!d)return;const c=calc(d);for(const f in c)R[f]+=c[f];for(const i in d.sold)R.sold[i]=(R.sold[i]||0)+n(d.sold[i]);for(const i in d.acc)R.accq[i]=(R.accq[i]||0)+n(d.acc[i])});
-R.before=R.it+R.ac;R.grand=R.before+R.dk+R.inside;R.rec=R.bank+R.inv+R.cash+R.debt+R.other;R.diff=R.grand-R.rec;return R}
+R.before=R.it+R.ac;R.grand=R.before+R.dk+R.inside;R.rec=R.bank+R.inv+R.cash+R.debt+R.other;R.diff=R.rec-R.grand;return R}
 const cur=()=>agg([date]);
 function sum(){const R=cur();
 if(tab=='orders')return`<div class=s><span>الجملة</span><b>${fmt(R.it)}</b></div><div class=s><span>عدد الطلبات</span><b>${fmt(R.o)} طلب</b></div><div class=s><span>ملحقات</span><b>${fmt(R.ac)}</b></div><div class=s><span>المجموع</span><b>${fmt(R.before)}</b></div><div class=s><span>مشروبات وعصائر</span><b>${fmt(R.dk)}</b></div><div class=s><span>داخل</span><b>${fmt(R.inside)}</b></div><div class="s g"><span>جملة الموارك</span><b>${fmt(R.grand)}</b></div>`;
 if(tab=='acc')return`<div class=s><span>ملحقات (بدون عيش)</span><b>${fmt(R.at)}</b></div><div class=s><span>العيش: ${fmt(R.pcs)} عيشة</span><b>${fmt(R.bc)}</b></div><div class=s><span>ملحقات بمبلغ واحد</span><b>${fmt(R.lump)}</b></div><div class="s g"><span>مجموع الملحقات</span><b>${fmt(R.ac)}</b></div>`;
-return`<div class=s><span>الجملة (بنكك+فواتير+نقدي+ديون+أخرى)</span><b>${fmt(R.rec)}</b></div><div class=s><span>جملة الموارك (الطلبات)</span><b>${fmt(R.grand)}</b></div><div class="s g"><span>الزيادة</span><b>${fmt(R.diff)}</b></div>`}
+return`<div class=s><span>الجملة (بنكك+فواتير+نقدي+ديون+أخرى)</span><b>${fmt(R.rec)}</b></div><div class=s><span>جملة الموارك (الطلبات)</span><b>${fmt(R.grand)}</b></div><div class="s g"><span>${R.diff<0?'العجز':'الزيادة'}</span><b>${fmt(Math.abs(R.diff))}</b></div>`}
 function upd(){save();$('sum').innerHTML=sum()}
 function setSold(id,v){D().sold[id]=v;const i=S.items.concat(S.drinks).find(x=>x.id==id);$('t'+id).textContent=fmt(n(v)*i.price);upd()}
 function setAcc(id,v){D().acc[id]=v;const a=S.acc.find(x=>x.id==id);$('t'+id).textContent=fmt(n(v)*a.price);upd()}
@@ -55,14 +67,18 @@ if(tab=='acc')return`<div class=card><div class=m>الملحق · السعر · 
 if(tab=='report')return`<div class=card>${fld('bank','الموجود في بنكك')}${fld('inv','مجموع الفواتير')}${fld('cash','المبلغ النقدي')}${fld('debt','الديون')}${fld('other','أخرى')}</div><div class=card id=sum>${sum()}</div>`;
 return rangeView()}
 function days(){return Object.keys(S.days).filter(k=>k>=rf&&k<=rt).sort()}
-function rangeView(){const R=agg(days());return`<div class=card><div class=r><b>من</b><input type=date value="${rf}" onchange="rf=this.value;render()"><b>إلى</b><input type=date value="${rt}" onchange="rt=this.value;render()"></div><div class=m>عدد الأيام المسجلة: ${days().length}</div></div><div class=card>${S.items.map(i=>`<div class=s><span>${esc(i.name)} ${fmt(R.sold[i.id]||0)} × ${fmt(i.price)}</span><b>${fmt((R.sold[i.id]||0)*i.price)}</b></div>`).join('')}${S.drinks.map(i=>`<div class=s><span>${esc(i.name)} ${fmt(R.sold[i.id]||0)} × ${fmt(i.price)}</span><b>${fmt((R.sold[i.id]||0)*i.price)}</b></div>`).join('')}<div class=s><span>مجموع المشروبات</span><b>${fmt(R.dk)}</b></div><div class=s><span>عدد الطلبات</span><b>${fmt(R.o)}</b></div><div class=s><span>الجملة</span><b>${fmt(R.it)}</b></div><div class=s><span>ملحقات</span><b>${fmt(R.ac)}</b></div><div class=s><span>داخل</span><b>${fmt(R.inside)}</b></div><div class="s g"><span>جملة الموارك</span><b>${fmt(R.grand)}</b></div></div><div class=card><div class=s><span>بنكك</span><b>${fmt(R.bank)}</b></div><div class=s><span>فواتير</span><b>${fmt(R.inv)}</b></div><div class=s><span>نقدي</span><b>${fmt(R.cash)}</b></div><div class=s><span>ديون</span><b>${fmt(R.debt)}</b></div><div class=s><span>أخرى</span><b>${fmt(R.other)}</b></div><div class=s><span>الجملة</span><b>${fmt(R.rec)}</b></div><div class="s g"><span>الزيادة</span><b>${fmt(R.diff)}</b></div></div><button class=a onclick="pdf(true)">حفظ الفترة PDF</button>`}
+function rangeView(){const R=agg(days());return`<div class=card><div class=r><b>من</b><input type=date value="${rf}" onchange="rf=this.value;render()"><b>إلى</b><input type=date value="${rt}" onchange="rt=this.value;render()"></div><div class=m>عدد الأيام المسجلة: ${days().length}</div></div><div class=card>${S.items.map(i=>`<div class=s><span>${esc(i.name)} ${fmt(R.sold[i.id]||0)} × ${fmt(i.price)}</span><b>${fmt((R.sold[i.id]||0)*i.price)}</b></div>`).join('')}${S.drinks.map(i=>`<div class=s><span>${esc(i.name)} ${fmt(R.sold[i.id]||0)} × ${fmt(i.price)}</span><b>${fmt((R.sold[i.id]||0)*i.price)}</b></div>`).join('')}<div class=s><span>مجموع المشروبات</span><b>${fmt(R.dk)}</b></div><div class=s><span>عدد الطلبات</span><b>${fmt(R.o)}</b></div><div class=s><span>الجملة</span><b>${fmt(R.it)}</b></div><div class=s><span>ملحقات</span><b>${fmt(R.ac)}</b></div><div class=s><span>داخل</span><b>${fmt(R.inside)}</b></div><div class="s g"><span>جملة الموارك</span><b>${fmt(R.grand)}</b></div></div><div class=card><div class=s><span>بنكك</span><b>${fmt(R.bank)}</b></div><div class=s><span>فواتير</span><b>${fmt(R.inv)}</b></div><div class=s><span>نقدي</span><b>${fmt(R.cash)}</b></div><div class=s><span>ديون</span><b>${fmt(R.debt)}</b></div><div class=s><span>أخرى</span><b>${fmt(R.other)}</b></div><div class=s><span>الجملة</span><b>${fmt(R.rec)}</b></div><div class="s g"><span>${R.diff<0?'العجز':'الزيادة'}</span><b>${fmt(Math.abs(R.diff))}</b></div></div><button class=a onclick="pdf(true)">حفظ الفترة PDF</button>`}
 function render(){const T=[['orders','الطلبات'],['acc','الملحقات'],['report','التقرير'],['items','الأصناف'],['range','فترة']];
 $('app').innerHTML=`<h1>الجرد اليومي</h1>${tab=='range'?'':`<div class=r><b>التاريخ</b><input type=date value="${date}" onchange="date=this.value;render()"></div>`}<div class=tabs>${T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${view()}${tab=='range'||tab=='items'?'':`<button class=a onclick="pdf(false)">حفظ اليوم PDF</button>`}`}
-const tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
-function pdf(isRange){const t=isRange?`من ${rf} إلى ${rt}`:date,R=agg(isRange?days():[date]),H=x=>`<h2>${x} — ${t}</h2>`;
-$('print').innerHTML=`<div class=pg dir=rtl>${H('الجرد: الطلبات')}${tb(['الصنف','العدد × السعر','المجموع'],S.items.concat(S.drinks).map(i=>[esc(i.name),`${fmt(R.sold[i.id]||0)} × ${fmt(i.price)}`,fmt((R.sold[i.id]||0)*i.price)]))}<p>عدد الطلبات: ${fmt(R.o)}</p><p>الجملة: ${fmt(R.it)}<br>ملحقات: ${fmt(R.ac)}<br>المجموع: ${fmt(R.before)}<br>مشروبات وعصائر: ${fmt(R.dk)}<br>داخل: ${fmt(R.inside)}<br><b>جملة الموارك: ${fmt(R.grand)}</b></p></div>
-<div class=pg dir=rtl>${H('الملحقات')}${tb(['الملحق','العدد × السعر','المجموع'],S.acc.map(a=>[esc(a.name),`${fmt(R.accq[a.id]||0)} × ${fmt(a.price)}`,fmt((R.accq[a.id]||0)*a.price)]).concat([['العيش',`${fmt(R.pcs)} عيشة`,fmt(R.bc)],['ملحقات بمبلغ واحد','-',fmt(R.lump)]]))}<p><b>مجموع الملحقات: ${fmt(R.ac)}</b></p></div>
-<div class=pg dir=rtl>${H('التقرير')}${tb(['البند','المبلغ'],[['الموجود في بنكك',fmt(R.bank)],['مجموع الفواتير',fmt(R.inv)],['المبلغ النقدي',fmt(R.cash)],['الديون',fmt(R.debt)],['أخرى',fmt(R.other)],['<b>الجملة</b>',fmt(R.rec)],['جملة الموارك (الطلبات)',fmt(R.grand)],['<b>الزيادة</b>',fmt(R.diff)]])}</div>`;
+const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.c||''}">${r.v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const ro=(v,c)=>({v,c});
+function pdf(isRange){const t=isRange?`من ${rf} إلى ${rt}`:date,R=agg(isRange?days():[date]);
+const pg=(name,body,i)=>`<div class=pg dir=rtl><div class=hd><div><div class=ttl>الجرد اليومي</div><div class=sub>مطعم داقريس</div></div><div class=dt>${t}</div></div><h2>${name}</h2>${body}<div class=ft>صفحة ${i} من 3</div></div>`;
+const all=S.items.concat(S.drinks);
+const p1=tb(['الصنف','العدد','السعر','المجموع'],all.map(i=>ro([esc(i.name),fmt(R.sold[i.id]||0),fmt(i.price),fmt((R.sold[i.id]||0)*i.price)])))+`<div class=gap></div>`+tb(['البيان','القيمة'],[ro(['عدد الطلبات',fmt(R.o)]),ro(['الجملة',fmt(R.it)]),ro(['ملحقات',fmt(R.ac)]),ro(['المجموع',fmt(R.before)],'tot'),ro(['مشروبات وعصائر',fmt(R.dk)]),ro(['داخل',fmt(R.inside)]),ro(['جملة الموارك',fmt(R.grand)],'grand')]);
+const p2=tb(['الملحق','العدد','السعر','المجموع'],S.acc.map(a=>ro([esc(a.name),fmt(R.accq[a.id]||0),fmt(a.price),fmt((R.accq[a.id]||0)*a.price)])).concat([ro(['العيش',fmt(R.pcs)+' عيشة',fmt(S.bread.price/S.bread.per),fmt(R.bc)]),ro(['ملحقات بمبلغ واحد','—','—',fmt(R.lump)]),ro(['مجموع الملحقات','','',fmt(R.ac)],'grand')]));
+const p3=tb(['البند','المبلغ'],[ro(['الموجود في بنكك',fmt(R.bank)]),ro(['مجموع الفواتير',fmt(R.inv)]),ro(['المبلغ النقدي',fmt(R.cash)]),ro(['الديون',fmt(R.debt)]),ro(['أخرى',fmt(R.other)]),ro(['الجملة',fmt(R.rec)],'tot'),ro(['جملة الموارك (الطلبات)',fmt(R.grand)]),ro([R.diff<0?'العجز':'الزيادة',fmt(Math.abs(R.diff))],'grand')]);
+$('print').innerHTML=pg('الطلبات والجرد',p1,1)+pg('الملحقات',p2,2)+pg('التقرير',p3,3);
 setTimeout(()=>{window.Android?Android.print():window.print()},150)}
 render();
 </script></body></html>
