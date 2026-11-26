@@ -1,6 +1,7 @@
 package com.dakres.jard;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
@@ -13,6 +14,18 @@ public class MainActivity extends Activity {
     WebView w;
 
     public class Bridge {
+        @JavascriptInterface
+        public void share(final String t) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, t);
+                    startActivity(Intent.createChooser(i, "مشاركة"));
+                }
+            });
+        }
+
         @JavascriptInterface
         public void print() {
             runOnUiThread(new Runnable() {
